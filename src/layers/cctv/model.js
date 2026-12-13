@@ -10,6 +10,11 @@ import {
   cardFetchPolicy,
 } from '../../data/cctvCards.js';
 import { DEFAULT_CAMERA_CALIBRATION } from './policy.js';
+import {
+  isCctvVideoFeedCamera,
+  isCctvVideoFeedType,
+  normalizeCctvFeedType,
+} from '../../data/cctvFeedKind.js';
 
 /**
  * Coerces a value to a finite number or returns the fallback.
@@ -122,44 +127,9 @@ function cctvRecordNeedsActivation(cameraId, activeCameraId, record) {
 export function createModel({ state: layerState, services, parts, source }) {
   const { focusPassIsNeeded, getFocusTarget } = services.focus;
 
-  /**
-   * Normalizes a raw feed-type string to a canonical type (image, mjpeg, mp4, hls, webm).
-   * @param {string|*} value - Raw feed type from source config.
-   * @returns {string} Canonical feed type.
-   */
-
-  function normalizeFeedType(value) {
-    const raw = String(value || '')
-      .trim()
-      .toLowerCase();
-    if (!raw) return 'image';
-    if (raw === 'mjpg') return 'mjpeg';
-    if (raw === 'jpeg') return 'image';
-    if (raw === 'jpg') return 'image';
-    if (raw === 'video') return 'mp4';
-    if (raw === 'stream') return 'hls';
-    if (raw === 'png') return 'image';
-    if (raw === 'gif') return 'image';
-    return raw;
-  }
-
-  /**
-   * Returns true if the feed type requires a <video> element rather than an <img>.
-   * @param {string} feedType
-   * @returns {boolean}
-   */
-
-  function isVideoFeedType(feedType) {
-    return feedType === 'mp4' || feedType === 'hls' || feedType === 'webm';
-  }
-
-  /** A browser-only source still counts as live-capable for map icon/LOD policy. */
-  function isVideoFeedCamera(camera) {
-    return (
-      isVideoFeedType(normalizeFeedType(camera?.feedType)) ||
-      Boolean(camera?.browserMediaUrl)
-    );
-  }
+  const normalizeFeedType = normalizeCctvFeedType;
+  const isVideoFeedType = isCctvVideoFeedType;
+  const isVideoFeedCamera = isCctvVideoFeedCamera;
 
   /** Québec source pages and browser-played MP4s use the DOM overlay path. */
   function isBrowserOverlayCamera(camera) {

@@ -389,23 +389,43 @@ const loadCountries = createRetryableLoader(async () => {
   return { index, entries };
 });
 
-/** Countries in the bundled Natural Earth catalog, with their ISO 3166-1 codes. */
+/**
+ * Countries in the bundled Natural Earth catalog, deduplicated by ISO 3166-1
+ * code. Duplicate country features prefer the primary Country feature and its
+ * largest area, rather than a small overseas territory.
+ */
 export async function listAdminCountries() {
   const { entries } = await loadCountries();
   const countries = new Map();
   for (const entry of entries) {
     if (!/^[a-z]{2}$/i.test(entry.iso2 || '')) continue;
     const code = entry.iso2.toUpperCase();
-    if (countries.has(code)) continue;
+    const existing = countries.get(code);
+    if (existing) {
+      const sourcePriority = entry.feature.type === 'Country' ? 1 : 0;
+      const existingPriority =
+        existing.entry.feature.type === 'Country' ? 1 : 0;
+      if (sourcePriority < existingPriority) continue;
+      if (
+        sourcePriority === existingPriority &&
+        geometryOf(entry).areaKm2 <= geometryOf(existing.entry).areaKm2
+      )
+        continue;
+    }
     countries.set(code, {
-      code,
-      name: countryDisplayName(
+      entry,
+      country: {
         code,
-        entry.feature.nameEn || entry.feature.name,
-      ),
+        name: countryDisplayName(
+          code,
+          entry.feature.nameEn || entry.feature.name,
+        ),
+        continent: entry.feature.continent || null,
+        region: entry.feature.region || null,
+      },
     });
   }
-  return [...countries.values()];
+  return [...countries.values()].map(({ country }) => country);
 }
 
 function countryEntryAt(entries, lat, lon) {

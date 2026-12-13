@@ -10,7 +10,8 @@
 // them (Asia/Choibalsan): a browser may give any of them. A country's point
 // lies inside its largest part in the Natural Earth countries pack (the
 // contiguous United States, mainland France), or is its first zone's place
-// where the pack has no such country.
+// where the pack has no such country. Countries without a time zone are also
+// given an anchor from the Natural Earth pack.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
@@ -74,6 +75,22 @@ for (const line of readFileSync(zoneTab, 'utf8').split('\n')) {
     country,
     point ? [round(point.lat), round(point.lon)] : coordinates.map(round),
   );
+}
+const countryPack = JSON.parse(
+  readFileSync(
+    new URL(
+      '../src/data/local_data/natural_earth/countries.json',
+      import.meta.url,
+    ),
+    'utf8',
+  ),
+);
+for (const feature of countryPack.features) {
+  const country = String(feature.iso2 || '').toUpperCase();
+  if (!COUNTRY.test(country) || centres.has(country)) continue;
+  const entry = countryByCode(country);
+  const point = entry ? countryAnchor(entry) : null;
+  if (point) centres.set(country, [round(point.lat), round(point.lon)]);
 }
 // Older Area/Place names (Asia/Choibalsan, Europe/Uzhgorod), from tzdata.zi's
 // `L <zone> <older name>` links, each with the country of the zone ICU reads

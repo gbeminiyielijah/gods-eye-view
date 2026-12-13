@@ -1,5 +1,6 @@
 import { createCountMarkers } from './countMarkers.js';
 import { addCellCamera, createCameraCell } from '../../data/cctvCellCounts.js';
+import { cctvVisualFeedKind } from '../../data/cctvFeedKind.js';
 import { isHeadingEstimated } from './headingConfidence.js';
 import {
   ACTIVE_CAMERA_COLOR,
@@ -377,24 +378,6 @@ export function createRendering({
     }
     if (samePoint(item.pos, pos)) return;
     icons.put({ ...item, pos: copyPoint(pos) });
-  }
-
-  /**
-   * Presentation-only classification of a camera's upstream feed kind:
-   * - `'video'` when upstream explicitly reports `'video'` (`hls`/`mjpeg`) or
-   *   the direct Core feed is a video stream (`isVideoFeedCamera`).
-   * - `'still'` when upstream explicitly reports `'still'` (`jpeg_still`).
-   * - `'unknown'` when neither is known — never fabricated as still or video.
-   *
-   * Playback, frame URLs, hover, and projection continue to consult
-   * `parts.model.isVideoFeedCamera(camera)` directly so shared JPEG-served
-   * cameras retain `feedType: 'image'`.
-   */
-  function cctvVisualFeedKind(camera) {
-    if (camera?.feedKind === 'video' || parts.model.isVideoFeedCamera(camera))
-      return 'video';
-    if (camera?.feedKind === 'still') return 'still';
-    return 'unknown';
   }
 
   /** Select the sprite, LOD target, and tint together when a camera changes state. */

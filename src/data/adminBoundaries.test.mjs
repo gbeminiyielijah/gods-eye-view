@@ -46,6 +46,22 @@ test('packs load lazily, once, and only the pack an ask needs', async () => {
   assert.deepEqual(packLoads, { admin1: 1, counties: 1, countries: 0 });
 });
 
+test('country catalog exposes Natural Earth continents with UK assigned to Europe', async () => {
+  const countries = await listAdminCountries();
+  const byCode = new Map(countries.map((country) => [country.code, country]));
+  assert.equal(countries.length, 239);
+  assert.equal(byCode.size, countries.length);
+  assert.equal(byCode.get('NG')?.continent, 'Africa');
+  assert.equal(byCode.get('FR')?.continent, 'Europe');
+  assert.equal(byCode.get('FR')?.region, 'Europe');
+  assert.equal(byCode.get('JP')?.continent, 'Asia');
+  assert.equal(byCode.get('AU')?.continent, 'Oceania');
+  assert.equal(byCode.get('US')?.continent, 'North America');
+  assert.equal(byCode.get('BR')?.continent, 'South America');
+  assert.equal(byCode.get('GB')?.continent, 'Europe');
+  assert.equal(byCode.get('MV')?.region, 'Asia');
+});
+
 test('Texas, TX and "State of Texas" name the same unit', async () => {
   for (const query of [
     'Texas',

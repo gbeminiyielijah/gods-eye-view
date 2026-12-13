@@ -3,12 +3,14 @@ import { ref } from 'vue';
 import { t } from '../../../i18n/index.js';
 import { CONTEXT_SHOW_VIEW_EVENT } from '../../contextEvents.js';
 import { useEntityCardStore } from '../../stores/entityCard.js';
+import CountryCameraWall from './CountryCameraWall.vue';
 import UiButton from '../../kit/UiButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
 
 const cards = useEntityCardStore();
 const opening = ref(false);
 const error = ref('');
+const wallOpen = ref(false);
 
 async function openCameraBrowse() {
   if (opening.value) return;
@@ -21,6 +23,7 @@ async function openCameraBrowse() {
         detail: { inspect: true, overview: true, reveal: true },
       }),
     );
+    wallOpen.value = true;
   } catch (cause) {
     error.value = t('Live Camera could not be opened.');
     console.warn('[Live Camera] Could not open camera browse:', cause);
@@ -45,6 +48,11 @@ async function openCameraBrowse() {
     </UiButton>
     <p v-if="error" class="live-camera-entry__error" role="status">{{ error }}</p>
   </div>
+  <CountryCameraWall
+    v-if="wallOpen"
+    :open="wallOpen"
+    @close="wallOpen = false"
+  />
 </template>
 
 <style scoped>

@@ -5137,5 +5137,18 @@
   "Country is inferred from catalog coordinates; locations may be incomplete or mislocated.": "國家根據目錄座標推斷；位置可能不完整或有誤。",
   "No cameras located in {country} in connected sources.": "已連接來源中沒有位於{country}的攝像頭。",
   "No cameras in this view for {country}.": "此視圖中沒有適用於{country}的攝像頭。",
-  "Loading country locations…": "正在加載國家位置…"
+  "Loading country locations…": "正在加載國家位置…",
+  "Country Camera Wall": "??????",
+  "Search country, city or road": "??????????",
+  "Wall near my view": "????????????",
+  "Video only": "???",
+  "No countries match this search.": "???????????",
+  "No live video feeds": "???????",
+  "WATCH": "??",
+  "Open Cameras list": "???????",
+  "Africa": "??",
+  "Asia": "??",
+  "Oceania": "???",
+  "Americas": "??",
+  "No cameras match this search.": "????????????"
 }

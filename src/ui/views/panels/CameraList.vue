@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { formatNumber, getLocale, t, tn } from '../../../i18n/index.js';
-import { countriesAtPoints, listAdminCountries } from '../../../data/adminBoundaries.js';
 import { countryName } from '../../../data/wikidataCities.js';
 import { inViewTest, recordMatches } from '../../../data/entityContext.js';
 import { greatCircleKm } from '../../../geoDistance.js';
@@ -13,6 +12,7 @@ import { useCctvStore } from '../../stores/cctv.js';
 import { inspectorFeedLabel } from '../../layerRowState.js';
 import { contextRadiusKm } from '../../contextRadius.js';
 import { contextNeedle, contextSearchText } from '../../contextSearch.js';
+import { useCameraCountriesStore } from '../../stores/cameraCountries.js';
 import EntityCard from './EntityCard.vue';
 import ContextListCard from '../../kit/ContextListCard.vue';
 import UiSelect from '../../kit/UiSelect.js';
@@ -74,101 +74,14 @@ const catalog = computed((previous) => {
     return { module, items: [], failed: true };
   }
 });
-const countryData = shallowRef({
-  state: 'loading',
-  countries: [],
-  byCamera: new Map(),
-  counts: new Map(),
-});
+const countryIndex = useCameraCountriesStore();
+const countryData = computed(() => countryIndex.data);
 const selectedCountry = ref('');
-const sameCameraIds = (left, right) =>
-  left?.size === right?.size && [...right].every((id) => left.has(id));
-let observedCameraIds = null;
-let classifiedCameraIds = null;
-let activeCountryClassification = null;
 watch(
   [catalogKey, () => props.shown],
   async ([key, shown]) => {
-    if (key === null || !shown) {
-      activeCountryClassification?.controller.abort();
-      activeCountryClassification = null;
-      observedCameraIds = null;
-      classifiedCameraIds = null;
-      countryData.value = {
-        state: 'ready',
-        countries: [],
-        byCamera: new Map(),
-        counts: new Map(),
-      };
-      return;
-    }
-
-    const items = catalog.value.items;
-    const ids = new Set(items.map((camera) => String(camera.id)));
-    if (sameCameraIds(ids, observedCameraIds)) return;
-    observedCameraIds = ids;
-    if (sameCameraIds(ids, classifiedCameraIds)) {
-      activeCountryClassification?.controller.abort();
-      activeCountryClassification = null;
-      return;
-    }
-    if (sameCameraIds(ids, activeCountryClassification?.ids)) return;
-
-    activeCountryClassification?.controller.abort();
-    const controller = new AbortController();
-    const classification = { ids, controller };
-    activeCountryClassification = classification;
-    if (classifiedCameraIds === null) {
-      countryData.value = {
-        state: 'loading',
-        countries: [],
-        byCamera: new Map(),
-        counts: new Map(),
-      };
-    }
-    try {
-      const [countries, assignments] = await Promise.all([
-        listAdminCountries(),
-        countriesAtPoints(items, { signal: controller.signal }),
-      ]);
-      if (controller.signal.aborted || activeCountryClassification !== classification) return;
-      const byCamera = new Map();
-      const counts = new Map(countries.map(({ code }) => [code, 0]));
-      items.forEach((camera, index) => {
-        const code = assignments[index]?.code;
-        if (!code) return;
-        byCamera.set(String(camera.id), code);
-        counts.set(code, (counts.get(code) ?? 0) + 1);
-      });
-      countryData.value = {
-        state: 'ready',
-        countries: countries.sort((a, b) =>
-          new Intl.Collator(getLocale()).compare(
-            countryName(a.code, getLocale()) || a.name,
-            countryName(b.code, getLocale()) || b.name,
-          ),
-        ),
-        byCamera,
-        counts,
-      };
-      classifiedCameraIds = ids;
-      activeCountryClassification = null;
-    } catch (error) {
-      if (
-        controller.signal.aborted ||
-        activeCountryClassification !== classification
-      ) return;
-      console.warn('[Live Camera] Could not classify camera countries:', error);
-      activeCountryClassification = null;
-      if (classifiedCameraIds === null) {
-        countryData.value = {
-          state: 'failed',
-          countries: [],
-          byCamera: new Map(),
-          counts: new Map(),
-        };
-      }
-    }
+    if (key !== null && shown)
+      await countryIndex.classify(catalog.value.items);
   },
   { immediate: true, flush: 'post' },
 );
@@ -209,11 +122,15 @@ const cameraCity = (camera) => camera.city?.trim() ?? '';
 const cameraCountry = (camera) => countryData.value.byCamera.get(String(camera.id)) ?? '';
 watch(selectedCountry, () => { selectedCity.value = ''; });
 const countryOptions = computed(() =>
-  countryData.value.countries.map((country) => ({
-    ...country,
-    label: countryName(country.code, getLocale()) || country.name,
-    count: countryData.value.counts.get(country.code) ?? 0,
-  })),
+  countryData.value.countries
+    .map((country) => ({
+      ...country,
+      label: countryName(country.code, getLocale()) || country.name,
+      count: countryData.value.counts.get(country.code) ?? 0,
+    }))
+    .sort((a, b) =>
+      new Intl.Collator(getLocale()).compare(a.label, b.label),
+    ),
 );
 const countrySelectOptions = computed(() => [
   {
@@ -404,7 +321,6 @@ watch(
   { immediate: true },
 );
 onBeforeUnmount(() => {
-  activeCountryClassification?.controller.abort();
   try {
     cctv()?.setNearbyArea?.(walkedFor != null ? { restart: true } : null);
   } catch {
