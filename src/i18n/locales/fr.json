@@ -5403,5 +5403,18 @@
   "Country is inferred from catalog coordinates; locations may be incomplete or mislocated.": "Le pays est déduit des coordonnées du catalogue ; les emplacements peuvent être incomplets ou mal localisés.",
   "No cameras located in {country} in connected sources.": "Aucune caméra localisée en {country} parmi les sources connectées.",
   "No cameras in this view for {country}.": "Aucune caméra dans cette vue pour {country}.",
-  "Loading country locations…": "Chargement des emplacements des pays…"
+  "Loading country locations…": "Chargement des emplacements des pays…",
+  "Country Camera Wall": "Mur de cam?ras par pays",
+  "Search country, city or road": "Rechercher un pays, une ville ou une route",
+  "Wall near my view": "Cam?ras pr?s de ma vue",
+  "Video only": "Vid?o uniquement",
+  "No countries match this search.": "Aucun pays ne correspond ? cette recherche.",
+  "No live video feeds": "Aucun flux vid?o en direct",
+  "WATCH": "VOIR",
+  "Open Cameras list": "Ouvrir la liste des cam?ras",
+  "Africa": "Afrique",
+  "Asia": "Asie",
+  "Oceania": "Oc?anie",
+  "Americas": "Am?riques",
+  "No cameras match this search.": "Aucune cam?ra ne correspond ? cette recherche."
 }

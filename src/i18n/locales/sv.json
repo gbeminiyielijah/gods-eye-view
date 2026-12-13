@@ -5270,5 +5270,18 @@
   "Country is inferred from catalog coordinates; locations may be incomplete or mislocated.": "Landet härleds från katalogens koordinater; platserna kan vara ofullständiga eller felaktiga.",
   "No cameras located in {country} in connected sources.": "Inga kameror är lokaliserade i {country} i anslutna källor.",
   "No cameras in this view for {country}.": "Inga kameror i den här vyn för {country}.",
-  "Loading country locations…": "Läser in länders platser…"
+  "Loading country locations…": "Läser in länders platser…",
+  "Country Camera Wall": "Kamerav?gg per land",
+  "Search country, city or road": "S?k land, stad eller v?g",
+  "Wall near my view": "Kameror n?ra min vy",
+  "Video only": "Endast video",
+  "No countries match this search.": "Inga l?nder matchar s?kningen.",
+  "No live video feeds": "Inga direkts?nda videofl?den",
+  "WATCH": "TITTA",
+  "Open Cameras list": "?ppna kameralistan",
+  "Africa": "Afrika",
+  "Asia": "Asien",
+  "Oceania": "Oceanien",
+  "Americas": "Amerika",
+  "No cameras match this search.": "Inga kameror matchar s?kningen."
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { homeCountry, homeCountryView } from './homeCountry.js';
 import { START_VIEW } from './camera.js';
 import { COUNTRY_CENTRES, ZONE_COUNTRIES } from './data/homeCountries.js';
+import { listAdminCountries } from './data/adminBoundaries.js';
 
 test('the time zone names the country, in its tzdata, ICU or older name', () => {
   assert.equal(homeCountry({ timeZone: 'Europe/Berlin', languages: [] }), 'DE');
@@ -58,4 +59,10 @@ test('every zone has a country with a centre on the globe', () => {
   assert.ok(usLat > 30 && usLat < 45 && usLon > -110 && usLon < -85);
   const [frLat, frLon] = COUNTRY_CENTRES.FR;
   assert.ok(frLat > 42 && frLat < 50 && frLon > -2 && frLon < 8);
+});
+
+test('every country in the camera wall has a globe flight target', async () => {
+  const countries = await listAdminCountries();
+  for (const { code } of countries)
+    assert.ok(COUNTRY_CENTRES[code], `${code} has no country centre`);
 });

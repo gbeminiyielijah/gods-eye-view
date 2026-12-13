@@ -111,7 +111,13 @@ part always stays. Holes under 20 km² are dropped.
 Includes England, Scotland, Wales and Northern Ireland from
 `ne_10m_admin_0_map_units.geojson` at the same commit (SHA-256
 `57da82be755f4afccd8f3b14251bb2752f5df1395f47d2d86f817470c4a48862`).
-Result: 945,843 bytes; 260 features, 2,088 parts, 122,788 vertices.
+Country features retain Natural Earth's `CONTINENT` and `REGION_UN` fields as
+`continent` and `region`.
+The camera wall groups North and South America as Americas; entries whose
+continent is "Seven seas (open ocean)" use `REGION_UN` when it matches one of
+the wall's requested regions. Antarctica and other unmatched entries remain
+available under ALL only.
+Result: 956,465 bytes; 260 features, 2,088 parts, 122,788 vertices.
 
 ## Disputed areas (`disputed_areas.json`)
 

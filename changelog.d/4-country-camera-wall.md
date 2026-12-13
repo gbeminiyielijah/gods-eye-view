@@ -1,0 +1,1 @@
+Add a country-oriented camera wall to Live Camera, with source-backed counts, region and near-view filters, video-only filtering, search, empty-country states, and existing camera-focus and globe-flight actions. Country metadata uses Natural Earth's continent and region fields, selecting the primary feature when ISO codes are duplicated.

@@ -621,6 +621,7 @@ test('Live Camera entry enables CCTV and opens Context inspection', async (t) =>
     { id: 'cctv', enabled: true, origin: 'user' },
   ]);
   assert.deepEqual(request, { inspect: true, overview: true, reveal: true });
+  assert.ok(host.querySelector('.country-camera-wall'));
 });
 
 test('the settled catalog page remains in place while its source refreshes', async (t) => {
