@@ -1470,7 +1470,7 @@ something that stays put (`LocalConditions.vue`), its position and data
 source.
 Clicking the projected camera image, a coverage ray or the far-plane outline opens the owning camera card.
 
-There is no standalone CCTV panel. A picked camera opens its card with a
+There is no standalone CCTV detail panel. A picked camera opens its card with a
 live frame, city and position. For video, the shared canvas moves into the
 image (`CctvPreview.vue`). City and position sit
 under its name. The source line names the provider and includes any distinct
@@ -1491,8 +1491,12 @@ camera, so showing the tab for a card left behind by auto-hop makes that
 card's camera active first. They go home before the tab's slot does (a
 search, another tab, another pick), and leaving the tab turns
 calibration's Adjust off.
-There is no camera picker: Nearby, the map, search, voice and the Data
-Layers row's ‹ Prev · Next › choose cameras. A camera someone picks (a click on the globe, voice,
+Nearby, the map, search, voice, the Data Layers row's ‹ Prev · Next ›, and
+the Live Camera Country Camera Wall choose cameras. The wall's country rows
+use the connected camera catalog; WATCH picks a camera through the existing
+focus path while FLY moves to the country. It reports empty countries without
+placeholder feeds and keeps its source-location caveat visible. A camera
+someone picks (a click on the globe, voice,
 search or Context's lists) opens its card: the CCTV layer announces the pick
 (`gev:cctv-selected`, `src/ui/cctvEvents.js`) and the bridge selects it.
 Turning Cameras on, or loading with them on, picks nothing: the layer's own
